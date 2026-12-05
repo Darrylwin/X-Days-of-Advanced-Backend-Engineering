@@ -17,7 +17,7 @@ and the event never leaves, with no visible error.
    `./scripts/compare.sh naive` runs only the bug.
 
 To run from the IDE, create the database once:
-`docker compose exec postgres psql -U demo -d postgres -c "CREATE DATABASE day03"`
+`docker compose exec postgres psql -U backend-engineer -d postgres -c "CREATE DATABASE day03"`
 then start the app with a profile (`-Dspring.profiles.active=naive`, for example).
 RabbitMQ management UI: http://localhost:15672 (guest / guest).
 

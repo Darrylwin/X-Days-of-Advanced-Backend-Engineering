@@ -7,8 +7,8 @@ spring:
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/day03}
-    username: ${DB_USER:demo}
-    password: ${DB_PASSWORD:demo}
+    username: ${DB_USER:backend-engineer}
+    password: ${DB_PASSWORD:fWmKFPq74VQVtNWeFqxX0Ckr}
 
   jpa:
     open-in-view: false
