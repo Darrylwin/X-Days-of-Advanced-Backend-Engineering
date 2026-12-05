@@ -11,9 +11,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.annotation.RestController;
 
-@RestControllerAdvice
+@RestController
 @RequestMapping("/api/v1/orders")
 public class OrderController {
 
@@ -26,8 +26,7 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
         CustomerOrder order = orderService.create(
-                new CreateOrderCommand(request.customerId(), request.amountCents())
-        );
+                new CreateOrderCommand(request.customerId(), request.amountCents()));
         return ResponseEntity.status(HttpStatus.CREATED).body(OrderResponse.from(order));
     }
 }
