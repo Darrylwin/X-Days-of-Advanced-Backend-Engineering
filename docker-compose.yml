@@ -9,3 +9,9 @@ services:
       POSTGRES_DB: backend-engineering
     ports:
       - "5432:5432"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
