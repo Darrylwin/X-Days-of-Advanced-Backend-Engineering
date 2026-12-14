@@ -1,12 +1,10 @@
-package com.darcode.day03.web;
+package com.darcode.day03.service;
 
 import com.darcode.day03.domain.CustomerOrder;
 import com.darcode.day03.domain.OutboxEvent;
 import com.darcode.day03.messaging.OrderCreatedEvent;
 import com.darcode.day03.repository.CustomerOrderRepository;
 import com.darcode.day03.repository.OutboxEventRepository;
-import com.darcode.day03.service.CreateOrderCommand;
-import com.darcode.day03.service.OrderService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
