@@ -15,6 +15,7 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 readonly PORT="${PORT:-8083}"
 readonly BASE_URL="http://localhost:${PORT}"
 readonly ORDERS_PER_PHASE=5
+# shellcheck disable=SC2034
 readonly QUEUE="order-events"
 readonly STARTUP_TIMEOUT_SECONDS=90
 readonly RELAY_TIMEOUT_SECONDS=30

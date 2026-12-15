@@ -18,30 +18,50 @@ broker_running() {
   [[ -n "$(docker compose -f "$COMPOSE_FILE" ps -q --status running rabbitmq 2> /dev/null)" ]]
 }
 
-require_tools docker
+# Builds one full frame. It is printed in a single write, which avoids flicker.
+render_frame() {
+  local orders pending queue
+  local orders_dot="$GREEN" pending_dot="$GREEN" queue_dot="$GREEN"
+  local pending_color="$BOLD" queue_color="$BOLD"
 
-while true; do
   orders="$(query_orders 2> /dev/null)" || orders="?"
   pending="$(query_pending 2> /dev/null)" || pending="?"
 
-  queue_color="$BOLD"
   if broker_running; then
-    queue="$(queue_depth 2> /dev/null)"
+    queue="$(queue_depth 2> /dev/null)" || queue="?"
   else
     queue="broker down"
     queue_color="$BOLD$RED"
+    queue_dot="$RED"
   fi
 
-  pending_color="$BOLD"
-  if [[ "$pending" != "0" && "$pending" != "?" ]]; then
+  if [[ "$pending" == "?" ]]; then
+    pending_dot="$DIM"
+  elif [[ "$pending" != "0" ]]; then
     pending_color="$BOLD$YELLOW"
+    pending_dot="$YELLOW"
   fi
+  [[ "$orders" == "?" ]] && orders_dot="$DIM"
+  [[ "$queue" == "?" ]] && queue_dot="$DIM"
 
-  printf '\033[H\033[J'
   banner "DAY 3 · LIVE VIEW" "refreshes every second, Ctrl+C to stop"
   printf '\n'
-  printf '  %-30s %s%s%s\n' "orders in the database" "$BOLD" "$orders" "$RESET"
-  printf '  %-30s %s%s%s\n' "events waiting in the outbox" "$pending_color" "$pending" "$RESET"
-  printf '  %-30s %s%s%s\n' "messages in the queue" "$queue_color" "$queue" "$RESET"
+  metric "$orders_dot"  "orders in the database"       "$BOLD"          "$orders"
+  metric "$pending_dot" "events waiting in the outbox" "$pending_color" "$pending"
+  metric "$queue_dot"   "messages in the queue"        "$queue_color"   "$queue"
+  printf '\n  %supdated at %s%s\n' "$DIM" "$(date +%T)" "$RESET"
+}
+
+require_tools docker
+
+# Hide the cursor while the view is live, and always give it back.
+printf '\033[?25l'
+trap 'printf "\033[?25h"' EXIT
+
+while true; do
+  frame="$(render_frame)"
+  # \033[K on each line wipes leftovers when a value gets shorter ("broker down" -> "12").
+  frame="${frame//$'\n'/$'\033[K\n'}"
+  printf '\033[H%s\033[K\033[J' "$frame"
   sleep 1
 done
