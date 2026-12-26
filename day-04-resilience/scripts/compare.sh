@@ -333,7 +333,7 @@ main() {
     strategies=(naive timeout resilient)
   fi
 
-  banner "DAY 4 · A SLOW DEPENDENCY" \
+  banner "DAY 4 · CIRCUIT BREAKER" \
     "A carrier API answers in ${SLOW_DELAY_MS} ms instead of ${HEALTHY_DELAY_MS} ms. Who suffers?"
 
   build_application
