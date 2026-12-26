@@ -1,3 +1,41 @@
 spring:
   application:
     name: day-04-resilience
+  profiles:
+    # Used when no profile is set explicitly.
+    default: resilient
+
+server:
+  tomcat:
+    threads:
+      # Deliberately small so that thread exhaustion is reproducible on a laptop. The default is 200:
+      # the mechanism is identical, it just takes more load to reach it.
+      max: 20
+
+carrier:
+  base-url: ${CARRIER_URL:http://localhost:9090}
+  # Used by the "timeout" and "resilient" profiles only. The "naive" profile waits for ever.
+  connect-timeout: 1s
+  read-timeout: 1s
+
+# Used by the "resilient" profile only.
+resilience:
+  bulkhead-max-concurrent-calls: 10
+  breaker-window-size: 10
+  breaker-minimum-calls: 5
+  breaker-failure-rate-threshold: 50
+  breaker-open-duration: 5s
+  breaker-half-open-calls: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+      enabled: true
+
+# Exposed on /actuator/info so the demo script can check which strategy is running.
+info:
+  mode: ${spring.profiles.active:${spring.profiles.default}}
